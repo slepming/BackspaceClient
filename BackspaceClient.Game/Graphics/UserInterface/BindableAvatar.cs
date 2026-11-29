@@ -26,7 +26,11 @@ public partial class BindableAvatar(Bindable<string> avatarUrl, Bindable<string>
                     RelativeSizeAxes = Axes.Both,
                     Colour = Colour4.Black,
                 },
-                new DelayedLoadUnloadWrapper(() => onlineAvatar, 500, 500),
+                new DelayedLoadWrapper(() => onlineAvatar.With(b =>
+                {
+                    b.RelativeSizeAxes = Axes.Both;
+                    b.FillMode = FillMode.Fill;
+                }), 500).With(d => d.RelativeSizeAxes = Axes.Both),
             ]
         );
 
