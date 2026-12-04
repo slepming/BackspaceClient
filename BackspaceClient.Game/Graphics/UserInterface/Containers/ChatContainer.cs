@@ -45,6 +45,7 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
 
     private BackspaceClientTextBox messageTextBox;
     private BasicButton fileSelectorButton;
+    private ReplyMessageContainer replyMessageContainer;
 
     private BasicScrollContainer scrollContainer;
     private FillFlowContainer messagesFlow, userMessageAttachments;
@@ -126,6 +127,7 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
                                     Direction = FillDirection.Vertical,
                                     Children =
                                     [
+                                        replyMessageContainer = new(),
                                         userMessageAttachments = new FillFlowContainer
                                         {
                                             AutoSizeAxes = Axes.Y,
@@ -175,7 +177,8 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
                 {
                     var request = new SendMessageReqeust(DmChannelId)
                     {
-                        Content = textBox.Current.Value
+                        Content = textBox.Current.Value,
+                        ReplyToId = replyMessageContainer.HasReply ? replyMessageContainer.MessageId : null,
                     };
 
                     var channelAck = new { type = "channel_ack", channelId = DmChannelId, messageId = messagesById.Last().Key };
