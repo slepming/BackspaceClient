@@ -290,7 +290,7 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
 
     private void scrollToBottom()
     {
-        scrollContainer.ScrollToEnd();
+        scrollContainer.ScrollToEnd(animated: false);
     }
 
     protected override void PopIn()

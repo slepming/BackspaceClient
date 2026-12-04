@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using BackspaceClient.Game.Graphics.UserInterface.Containers;
 using BackspaceClient.Game.Online.API.Response;
 using BackspaceClient.Game.Tests.Visual.Templates;
@@ -43,10 +44,14 @@ public partial class ChatContainerTestScene : DataTestScene
 
         AddStep("Chat initialised scrolling", () =>
         {
-            for (int i = 0; i < 300; ++i)
-            {
-                chat.AddOrUpdateMessage(CreateMessage(large: false), true);
-            }
+            Task.Run(() =>
+                {
+                    for (int i = 0; i < 300; ++i)
+                    {
+                        Schedule(() => chat.AddOrUpdateMessage(CreateMessage(large: false), true));
+                    }
+                }
+            );
         });
 
         AddWaitStep("Waiting animation", 5);

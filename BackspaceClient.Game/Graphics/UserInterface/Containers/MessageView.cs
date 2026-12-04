@@ -14,13 +14,12 @@ using osu.Framework.Graphics.Shapes;
 using osu.Framework.Graphics.Sprites;
 using osu.Framework.Graphics.UserInterface;
 using osu.Framework.Input.Events;
-using osu.Framework.Logging;
 using osu.Framework.Platform;
 using osuTK;
 
 namespace BackspaceClient.Game.Graphics.UserInterface.Containers;
 
-public partial class MessageView : Container, IHasContextMenu
+public partial class MessageView : CompositeDrawable, IHasContextMenu
 {
     private static readonly string[] supported_image_mimetypes = ["image/png", "image/webp", "image/jpeg"];
 
@@ -186,6 +185,8 @@ public partial class MessageView : Container, IHasContextMenu
             Margin = new() { Top = 4, Bottom = 2 },
         });
 
+        attachmentsContainer.Hide();
+
         InternalChildren =
         [
             innerFlow
@@ -251,6 +252,8 @@ public partial class MessageView : Container, IHasContextMenu
     {
         if (attachments.Count <= 0)
             return;
+
+        attachmentsContainer.Show();
 
         foreach (Attachment attachment in attachments)
             setAttachment(attachment);
