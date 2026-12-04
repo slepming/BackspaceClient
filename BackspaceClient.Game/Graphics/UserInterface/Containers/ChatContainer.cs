@@ -16,6 +16,7 @@ using osu.Framework.Graphics.Shapes;
 using osu.Framework.Graphics.UserInterface;
 using osu.Framework.Input.Bindings;
 using osu.Framework.Input.Events;
+using osu.Framework.Logging;
 using osu.Framework.Testing;
 using osuTK;
 
@@ -152,6 +153,9 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
             }
         ];
 
+        replyMessageContainer.Hide();
+        userMessageAttachments.Hide();
+
         dmChannelId.BindValueChanged(v =>
         {
             textBoxContainer.FadeTo(v.NewValue != null ? 1f : 0f, 200, Easing.OutQuint);
@@ -191,6 +195,7 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
                     Schedule(() =>
                     {
                         textBox.Current.Value = "";
+                        replyMessageContainer.ClearReply();
                     });
                 }
             });
@@ -229,6 +234,10 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
         }
 
         var messageView = new MessageView(data, InstanceObserver?.Current.Value, InstanceObserver);
+
+        messageView.OnReply += (user, content, mId) => {
+            replyMessageContainer.SetReplyTarget(user, content, mId);
+        };
 
         if (messagesFlow.Count > 0)
         {

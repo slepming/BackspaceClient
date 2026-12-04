@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Linq;
 using BackspaceClient.Game.Models;
@@ -48,6 +49,7 @@ public partial class MessageView : CompositeDrawable, IHasContextMenu
     [
         new("Copy", copyContentToClipboard),
         new("Delete", deleteContentManually),
+        new("Reply", () => OnReply?.Invoke(Model.User, Model.Content.Value, Model.Id)),
     ];
 
     private SpriteText usernameText;
@@ -63,6 +65,8 @@ public partial class MessageView : CompositeDrawable, IHasContextMenu
     private readonly string instanceUrl;
 
     private ICanPerformNetworkRequest observer;
+
+    public Action<User, string, string> OnReply;
 
     public MessageView(DmChatMessageResponse data, string instanceUrl, ICanPerformNetworkRequest observer)
     {

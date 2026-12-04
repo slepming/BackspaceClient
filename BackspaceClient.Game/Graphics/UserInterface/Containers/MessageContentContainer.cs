@@ -35,9 +35,10 @@ public partial class MessageContentContainer : CompositeDrawable
 
     private Box background;
 
-    private Container messagesContainer = new()
+    private FillFlowContainer messagesContainer = new()
     {
         RelativeSizeAxes = Axes.X,
+        Direction = FillDirection.Vertical,
         AutoSizeAxes = Axes.Y,
         Padding = new MarginPadding { Vertical = 4 },
     };

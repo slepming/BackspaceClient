@@ -19,7 +19,7 @@ public partial class ReplyMessageContainer : Container
     private static readonly Colour4 default_accent_colour = Colour4.FromHex("#A1A1AA");
     private static readonly Colour4 prefix_text_colour = Colour4.FromHex("#71717A");
     private static readonly Colour4 author_text_colour = Colour4.FromHex("#F4F4F5");
-    private static readonly Colour4 preview_text_colour = Colour4.FromHex("#A1A1AA");
+    private static readonly Colour4 preview_text_colour = Colour4.FromHex("#F1F1FF");
 
     private static readonly Colour4 close_hover_bg_colour = Colour4.FromHex("#EF4444").Opacity(0.18f);
     private static readonly Colour4 close_icon_colour = Colour4.FromHex("#A1A1AA");
@@ -149,6 +149,8 @@ public partial class ReplyMessageContainer : Container
 
     public void ClearReply()
     {
+        if (string.IsNullOrEmpty(MessageId)) return;
+
         this.FadeOut(140, Easing.InQuint);
         cardBody.MoveToY(6f, 140, Easing.InQuint);
 
