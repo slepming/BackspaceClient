@@ -32,14 +32,14 @@ public partial class ReplyMessageContainer : Container
     private Box backgroundBox;
     private Box accentBar;
     private SpriteText authorText;
-    private SpriteText previewText;
+    private TextFlowContainer previewText;
 
     [CanBeNull] public string MessageId { get; private set; }
     [CanBeNull] public string MessageContent { get; private set; }
 
     [CanBeNull] public User User { get; private set; }
 
-    public bool HasReply => MessageId != null && User != null;
+    public bool HasReply => MessageId != null;
 
     public ReplyMessageContainer()
     {
@@ -82,6 +82,7 @@ public partial class ReplyMessageContainer : Container
                     Anchor = Anchor.CentreLeft,
                     Origin = Anchor.CentreLeft,
                     RelativeSizeAxes = Axes.X,
+                    Masking = true,
                     AutoSizeAxes = Axes.Y,
                     Direction = FillDirection.Horizontal,
                     Padding = new MarginPadding { Left = 12, Right = 38 },
@@ -104,14 +105,15 @@ public partial class ReplyMessageContainer : Container
                             Colour = author_text_colour,
                             Truncate = true,
                         },
-                        previewText = new SpriteText
+                        previewText = new TextFlowContainer(f => {
+                                f.Font.With(family: BackspaceFonts.Inter, size: 12);
+                                f.Truncate = true;
+                                f.MaxWidth = 100;
+                        })
                         {
-                            Anchor = Anchor.CentreLeft,
-                            Origin = Anchor.CentreLeft,
                             RelativeSizeAxes = Axes.X,
-                            Font = new FontUsage(family: BackspaceFonts.Inter, size: 12),
+                            AutoSizeAxes = Axes.Y,
                             Colour = preview_text_colour,
-                            Truncate = true,
                         },
                     ]
                 },
@@ -134,12 +136,12 @@ public partial class ReplyMessageContainer : Container
 
         var colour = accentColour ?? default_accent_colour;
 
-        authorText.Text = user.Username ?? string.Empty;
+        authorText.Text = User.Username ?? string.Empty;
         authorText.FadeColour(colour, 140, Easing.OutQuint);
         accentBar.FadeColour(colour, 140, Easing.OutQuint);
         backgroundBox.FadeColour(colour.Opacity(0.08f), 160, Easing.OutQuint);
 
-        previewText.Text = content ?? string.Empty;
+        previewText.Text = MessageContent ?? string.Empty;
 
         this.FadeIn(180, Easing.OutQuint);
         cardBody.MoveToY(0f, 180, Easing.OutQuint);
@@ -150,8 +152,6 @@ public partial class ReplyMessageContainer : Container
         this.FadeOut(140, Easing.InQuint);
         cardBody.MoveToY(6f, 140, Easing.InQuint);
 
-        User = null;
-        MessageContent = null;
         MessageId = null;
     }
 
