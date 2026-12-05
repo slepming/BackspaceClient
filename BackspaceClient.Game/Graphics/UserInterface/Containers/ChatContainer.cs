@@ -16,7 +16,6 @@ using osu.Framework.Graphics.Shapes;
 using osu.Framework.Graphics.UserInterface;
 using osu.Framework.Input.Bindings;
 using osu.Framework.Input.Events;
-using osu.Framework.Logging;
 using osu.Framework.Testing;
 using osuTK;
 
@@ -112,15 +111,6 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
                             Alpha = 0f,
                             Children =
                             [
-                                new Box
-                                {
-                                    Anchor = Anchor.TopCentre,
-                                    Origin = Anchor.TopCentre,
-                                    RelativeSizeAxes = Axes.X,
-                                    Height = 1f,
-                                    Colour = input_divider_colour,
-                                    Margin = new MarginPadding { Bottom = 10 },
-                                },
                                 new FillFlowContainer
                                 {
                                     AutoSizeAxes = Axes.Y,
@@ -171,6 +161,7 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
             attachment.OnRemove += () => attachment.RemoveAndDisposeImmediately();
 
             userMessageAttachments.Add(attachment);
+            userMessageAttachments.Show();
         };
 
         messageTextBox.OnCommit += (textBox, newValue) =>
