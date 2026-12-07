@@ -3,11 +3,11 @@ using BackspaceClient.Game.Online.API.Response;
 
 namespace BackspaceClient.Game.Tests.Visual.Templates;
 
-public abstract partial class DataTestScene : BackspaceClientTestScene
+internal partial class DataGenerator
 {
-    protected readonly Random Random = new();
+    private static readonly Random random = new();
 
-    protected string RandomString(int length)
+    internal static string RandomString(int length)
     {
         const string chars =
             "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijklmnopqrstuvwxyz #:?.\"!@$%^&*()-_=+[]{}|;:',<>/?~`"; //+
@@ -39,11 +39,11 @@ public abstract partial class DataTestScene : BackspaceClientTestScene
         return string.Create(length, chars, (span, pool) =>
         {
             for (int i = 0; i < span.Length; i++)
-                span[i] = pool[Random.Next(pool.Length)];
+                span[i] = pool[random.Next(pool.Length)];
         });
     }
 
-    protected User CreateUser()
+    internal static User CreateUser()
     {
         return new User()
         {
@@ -53,10 +53,10 @@ public abstract partial class DataTestScene : BackspaceClientTestScene
         };
     }
 
-    protected DmChatMessageResponse CreateMessage(bool edited = false, bool large = true)
+    internal static DmChatMessageResponse CreateMessage(bool edited = false, bool large = true)
     {
         var user = CreateUser();
-        var proc = Random.NextSingle() * 100;
+        var proc = random.NextSingle() * 100;
         return new()
         {
             Id = RandomString(15),
@@ -64,7 +64,7 @@ public abstract partial class DataTestScene : BackspaceClientTestScene
             UserId = user.Id,
             Content = large ? RandomString(25 * (int)proc) : RandomString(25),
             User = user,
-            EditedAt = edited ? Random.NextInt64() : null
+            EditedAt = edited ? random.NextInt64() : null
         };
     }
 }

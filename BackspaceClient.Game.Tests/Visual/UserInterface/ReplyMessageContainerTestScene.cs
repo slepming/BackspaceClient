@@ -1,3 +1,4 @@
+using System;
 using BackspaceClient.Game.Graphics.UserInterface.Containers;
 using BackspaceClient.Game.Online.API.Response;
 using BackspaceClient.Game.Tests.Visual.Templates;
@@ -5,9 +6,10 @@ using NUnit.Framework;
 
 namespace BackspaceClient.Game.Tests.Visual.UserInterface;
 
-public partial class ReplyMessageContainerTestScene : DataTestScene
+public partial class ReplyMessageContainerTestScene : BackspaceClientTestScene
 {
     private ReplyMessageContainer replyMessageContainer;
+    private Random random = new();
 
     [SetUp]
     public void Setup()
@@ -24,7 +26,7 @@ public partial class ReplyMessageContainerTestScene : DataTestScene
     public void ReplyManaging()
     {
         AddStep("Set reply", () =>
-                replyMessageContainer.SetReplyTarget(new User { Username = RandomString(10) }, RandomString((int)Random.NextInt64(1, 300)), "abcdefg"));
+                replyMessageContainer.SetReplyTarget(new User { Username = DataGenerator.RandomString(10) }, DataGenerator.RandomString((int)random.NextInt64(1, 300)), "abcdefg"));
     }
 }
 
