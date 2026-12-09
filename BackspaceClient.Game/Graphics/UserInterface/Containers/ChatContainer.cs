@@ -282,6 +282,8 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
 
     public bool Contains(string messageId) => messagesById.ContainsKey(messageId);
 
+    public bool GetMessage(string messageId, out MessageView message) => messagesById.TryGetValue(messageId, out message);
+
     private bool isNearBottom()
     {
         var distance = scrollContainer.ScrollableExtent - scrollContainer.Current;

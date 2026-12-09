@@ -7,7 +7,7 @@ using osu.Framework.Graphics;
 
 namespace BackspaceClient.Game.Tests.Visual.UserInterface;
 
-public partial class ChatContainerTestScene : ManualInputBackspaceClientTestScene
+public partial class ChatContainerTestScene : BackspaceClientTestScene
 {
     private ChatContainer chat;
 
@@ -54,7 +54,7 @@ public partial class ChatContainerTestScene : ManualInputBackspaceClientTestScen
             );
         });
 
-        AddWaitStep("Waiting animation", 5);
+        AddWaitStep("Waiting", 5);
 
         AddRepeatStep("Bottom near scrolling", () => chat.AddOrUpdateMessage(DataGenerator.CreateMessage()), 10);
     }
