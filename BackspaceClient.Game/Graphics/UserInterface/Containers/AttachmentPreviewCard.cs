@@ -144,7 +144,6 @@ public partial class AttachmentPreviewCard : CompositeDrawable
 
     private partial class RemoveAttachmentButton : ClickableContainer
     {
-        private Box backgroundBox;
         private SpriteIcon closeIcon;
 
         public RemoveAttachmentButton()
@@ -184,14 +183,8 @@ public partial class AttachmentPreviewCard : CompositeDrawable
 
         protected override bool OnMouseDown(MouseDownEvent e)
         {
-            this.ScaleTo(0.9f, 50, Easing.OutQuint);
+            closeIcon.FadeColour(close_icon_colour, 150, Easing.OutCubic);
             return base.OnMouseDown(e);
-        }
-
-        protected override void OnMouseUp(MouseUpEvent e)
-        {
-            this.ScaleTo(1f, 160, Easing.OutBack);
-            base.OnMouseUp(e);
         }
     }
 }

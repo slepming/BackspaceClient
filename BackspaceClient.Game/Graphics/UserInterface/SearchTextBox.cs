@@ -2,11 +2,14 @@ using BackspaceClient.Game.Utils;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Sprites;
 using osu.Framework.Graphics.UserInterface;
+using osuTK.Graphics;
 
 namespace BackspaceClient.Game.Graphics.UserInterface;
 
 public partial class SearchTextBox : BasicTextBox
 {
+    protected override Color4 SelectionColour => Colour4.WhiteSmoke.Darken(.3f);
+
     public SearchTextBox()
     {
         BackgroundUnfocused = Colour4.Transparent;

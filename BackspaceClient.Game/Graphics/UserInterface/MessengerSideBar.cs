@@ -166,7 +166,10 @@ public partial class MessengerSideBar : Container, IHandleGlobalKeyboardInput
             },
         ];
 
-        searchTextBox.Current.BindValueChanged(v => usersFlow.SearchTerm = v.NewValue);
+        searchTextBox.Current.BindValueChanged(v => {
+            usersFlow.SearchTerm = v.NewValue;
+            slideBarToRight();
+        });
 
         searchTextBox.OnCommit += (sender, new_text) =>
         {
@@ -187,6 +190,8 @@ public partial class MessengerSideBar : Container, IHandleGlobalKeyboardInput
 
     private void slideBarToRight()
     {
+        if (Position.X >= 0.0f) return;
+
         this.MoveToX(expanded_x, 260, Easing.OutQuint);
         uvulaContainer.ResizeTo(new Vector2(3, 48), 300, Easing.OutQuad);
     }
@@ -288,7 +293,7 @@ public partial class MessengerSideBar : Container, IHandleGlobalKeyboardInput
 
     protected override bool OnKeyDown(KeyDownEvent e)
     {
-        if (e.Key == osuTK.Input.Key.LControl)
+        if (e.Key == osuTK.Input.Key.LControl && GetContainingInputManager().FocusedDrawable == null)
         {
             slideBarToRight();
         }
@@ -302,7 +307,6 @@ public partial class MessengerSideBar : Container, IHandleGlobalKeyboardInput
                     break;
             }
         }
-
 
         return base.OnKeyDown(e);
     }

@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Linq;
 using BackspaceClient.Game.Models;
@@ -14,13 +15,12 @@ using osu.Framework.Graphics.Shapes;
 using osu.Framework.Graphics.Sprites;
 using osu.Framework.Graphics.UserInterface;
 using osu.Framework.Input.Events;
-using osu.Framework.Logging;
 using osu.Framework.Platform;
 using osuTK;
 
 namespace BackspaceClient.Game.Graphics.UserInterface.Containers;
 
-public partial class MessageView : Container, IHasContextMenu
+public partial class MessageView : CompositeDrawable, IHasContextMenu
 {
     private static readonly string[] supported_image_mimetypes = ["image/png", "image/webp", "image/jpeg"];
 
@@ -49,6 +49,7 @@ public partial class MessageView : Container, IHasContextMenu
     [
         new("Copy", copyContentToClipboard),
         new("Delete", deleteContentManually),
+        new("Reply", () => OnReply?.Invoke(Model.User, Model.Content.Value, Model.Id)),
     ];
 
     private SpriteText usernameText;
@@ -64,6 +65,8 @@ public partial class MessageView : Container, IHasContextMenu
     private readonly string instanceUrl;
 
     private ICanPerformNetworkRequest observer;
+
+    public Action<User, string, string> OnReply;
 
     public MessageView(DmChatMessageResponse data, string instanceUrl, ICanPerformNetworkRequest observer)
     {
@@ -186,6 +189,8 @@ public partial class MessageView : Container, IHasContextMenu
             Margin = new() { Top = 4, Bottom = 2 },
         });
 
+        attachmentsContainer.Hide();
+
         InternalChildren =
         [
             innerFlow
@@ -252,6 +257,8 @@ public partial class MessageView : Container, IHasContextMenu
         if (attachments.Count <= 0)
             return;
 
+        attachmentsContainer.Show();
+
         foreach (Attachment attachment in attachments)
             setAttachment(attachment);
     }
@@ -312,6 +319,6 @@ public partial class MessageView : Container, IHasContextMenu
             MessageId = MessageId
         };
 
-        observer.PerformAPIRequest(request);
+        observer?.PerformAPIRequest(request);
     }
 }

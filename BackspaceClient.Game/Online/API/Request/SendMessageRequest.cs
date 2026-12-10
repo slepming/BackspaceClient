@@ -30,6 +30,7 @@ public class SendMessageReqeust(string dmChannelId) : InstanceAPIRequest<DmChatM
         var payload = new
         {
             content = Content,
+            replyToId = ReplyToId,
         };
 
         WebRequest.AddRaw(JsonConvert.SerializeObject(payload));

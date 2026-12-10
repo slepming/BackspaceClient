@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace BackspaceClient.Game.Tests.Visual.UserInterface;
 
-public partial class MessengerSideBarTestScene : BackspaceClientTestScene
+public partial class MessengerSideBarTestScene : ManualInputBackspaceClientTestScene
 {
     private MessengerSideBar sideBar;
 
@@ -27,6 +27,7 @@ public partial class MessengerSideBarTestScene : BackspaceClientTestScene
     [Test]
     public void CardManipulations()
     {
+        AddStep("Open sidebar", () => InputManager.PressKey(osuTK.Input.Key.ControlLeft));
         AddRepeatStep("Increment cards count", () =>
         {
             sideBar.AddOrUpdateChannel(new()
@@ -39,6 +40,15 @@ public partial class MessengerSideBarTestScene : BackspaceClientTestScene
                 ]
             }, null);
         }, 5);
+
+        AddStep("Hover card", () => InputManager.MoveMouseTo(sideBar.Channels.First().Value));
+
+        AddWaitStep("Delay", 5);
+
+        AddStep("Select channel", () => {
+            InputManager.MoveMouseTo(sideBar.Channels.First().Value);
+            InputManager.Click(osuTK.Input.MouseButton.Left);
+        });
 
         AddWaitStep("Delay", 5);
 
@@ -58,7 +68,10 @@ public partial class MessengerSideBarTestScene : BackspaceClientTestScene
 
         AddWaitStep("Delay", 5);
 
-        AddStep("Hide sidebar", () => sideBar.Hide());
+        AddStep("Hide sidebar", () => {
+            InputManager.ReleaseKey(osuTK.Input.Key.ControlLeft);
+            InputManager.MoveMouseTo(sideBar, new(500));
+        });
     }
 
     public string RandomString(int length)

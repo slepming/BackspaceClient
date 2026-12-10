@@ -15,7 +15,6 @@ using osu.Framework.Input.Bindings;
 using osu.Framework.Input.Events;
 using osu.Framework.Logging;
 using osu.Framework.Screens;
-using osuTK;
 
 namespace BackspaceClient.Game.Screens;
 

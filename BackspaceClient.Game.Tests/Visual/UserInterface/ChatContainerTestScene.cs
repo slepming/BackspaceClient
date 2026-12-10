@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using BackspaceClient.Game.Graphics.UserInterface.Containers;
 using BackspaceClient.Game.Online.API.Response;
 using BackspaceClient.Game.Tests.Visual.Templates;
@@ -6,7 +7,7 @@ using osu.Framework.Graphics;
 
 namespace BackspaceClient.Game.Tests.Visual.UserInterface;
 
-public partial class ChatContainerTestScene : DataTestScene
+public partial class ChatContainerTestScene : BackspaceClientTestScene
 {
     private ChatContainer chat;
 
@@ -18,7 +19,7 @@ public partial class ChatContainerTestScene : DataTestScene
         Schedule(() =>
         {
             Clear();
-            templateMessageId = RandomString(15);
+            templateMessageId = DataGenerator.RandomString(15);
             Add(chat = new(null)
             {
                 RelativeSizeAxes = Axes.Both,
@@ -32,26 +33,30 @@ public partial class ChatContainerTestScene : DataTestScene
     [Test]
     public void ChatManipulations()
     {
-        AddRepeatStep("Add message", () => chat.AddOrUpdateMessage(CreateMessage(large: false)), 5);
+        AddRepeatStep("Add message", () => chat.AddOrUpdateMessage(DataGenerator.CreateMessage(large: false)), 5);
 
         AddStep("Add markdown message", () =>
         {
-            var mes = CreateMessage();
+            var mes = DataGenerator.CreateMessage();
             mes.Content = "# Hello\n ## Привет \n Why i'm freak: \n - Cuz I Have github account\n - I haven't work";
             chat.AddOrUpdateMessage(mes);
         });
 
         AddStep("Chat initialised scrolling", () =>
         {
-            for (int i = 0; i < 300; ++i)
-            {
-                chat.AddOrUpdateMessage(CreateMessage(large: false), true);
-            }
+            Task.Run(() =>
+                {
+                    for (int i = 0; i < 300; ++i)
+                    {
+                        Schedule(() => chat.AddOrUpdateMessage(DataGenerator.CreateMessage(large: false), true));
+                    }
+                }
+            );
         });
 
-        AddWaitStep("Waiting animation", 5);
+        AddWaitStep("Waiting", 5);
 
-        AddRepeatStep("Bottom near scrolling", () => chat.AddOrUpdateMessage(CreateMessage()), 10);
+        AddRepeatStep("Bottom near scrolling", () => chat.AddOrUpdateMessage(DataGenerator.CreateMessage()), 10);
     }
 
     [Test]
@@ -59,7 +64,7 @@ public partial class ChatContainerTestScene : DataTestScene
     {
         AddRepeatStep("Change/add template message", () =>
         {
-            var templateMessage = CreateMessage(true);
+            var templateMessage = DataGenerator.CreateMessage(true);
             templateMessage.Id = templateMessageId;
             chat.AddOrUpdateMessage(templateMessage);
         }, 5);
@@ -72,7 +77,7 @@ public partial class ChatContainerTestScene : DataTestScene
 
         AddRepeatStep("Add message", () =>
         {
-            chat.AddOrUpdateMessage(CreateMessage());
+            chat.AddOrUpdateMessage(DataGenerator.CreateMessage());
         }, 2);
         AddRepeatStep("Add Consecutive Message", () => chat.AddOrUpdateMessage(messageWithSameUserId()), 3);
     }
@@ -93,8 +98,8 @@ public partial class ChatContainerTestScene : DataTestScene
         });
         AddStep("Add message", () =>
         {
-            var templateMessage = CreateMessage(true);
-            templateMessageId = RandomString(15);
+            var templateMessage = DataGenerator.CreateMessage(true);
+            templateMessageId = DataGenerator.RandomString(15);
             templateMessage.Id = templateMessageId;
             chat.AddOrUpdateMessage(templateMessage);
         });
@@ -109,14 +114,14 @@ public partial class ChatContainerTestScene : DataTestScene
     {
         AddStep("Add message", () =>
         {
-            var templateMessage = CreateMessage();
+            var templateMessage = DataGenerator.CreateMessage();
             templateMessage.Id = templateMessageId;
             chat.AddOrUpdateMessage(templateMessage);
         });
 
         AddStep("Reply message", () =>
         {
-            var templateMessage = CreateMessage();
+            var templateMessage = DataGenerator.CreateMessage();
             templateMessage.ReplyToId = templateMessageId;
             chat.AddOrUpdateMessage(templateMessage);
         });
@@ -124,10 +129,10 @@ public partial class ChatContainerTestScene : DataTestScene
 
     private DmChatMessageResponse messageWithSameUserId()
     {
-        var templateMessage = CreateMessage();
+        var templateMessage = DataGenerator.CreateMessage();
         templateMessage.User.Id = templateMessageId;
 
-        templateMessage.Content = RandomString(10);
+        templateMessage.Content = DataGenerator.RandomString(10);
         return templateMessage;
     }
 }

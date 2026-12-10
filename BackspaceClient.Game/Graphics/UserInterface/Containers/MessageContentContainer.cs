@@ -10,7 +10,7 @@ using osuTK;
 
 namespace BackspaceClient.Game.Graphics.UserInterface.Containers;
 
-public partial class MessageContentContainer : Container
+public partial class MessageContentContainer : CompositeDrawable
 {
     private static readonly Colour4 surface_message = Colour4.FromHex("#121215");
     private static readonly Colour4 border_message = Colour4.FromHex("#1F1F23");
@@ -37,8 +37,8 @@ public partial class MessageContentContainer : Container
 
     private FillFlowContainer messagesContainer = new()
     {
-        Direction = FillDirection.Vertical,
         RelativeSizeAxes = Axes.X,
+        Direction = FillDirection.Vertical,
         AutoSizeAxes = Axes.Y,
         Padding = new MarginPadding { Vertical = 4 },
     };

@@ -45,6 +45,7 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
 
     private BackspaceClientTextBox messageTextBox;
     private BasicButton fileSelectorButton;
+    private ReplyMessageContainer replyMessageContainer;
 
     private BasicScrollContainer scrollContainer;
     private FillFlowContainer messagesFlow, userMessageAttachments;
@@ -110,15 +111,6 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
                             Alpha = 0f,
                             Children =
                             [
-                                new Box
-                                {
-                                    Anchor = Anchor.TopCentre,
-                                    Origin = Anchor.TopCentre,
-                                    RelativeSizeAxes = Axes.X,
-                                    Height = 1f,
-                                    Colour = input_divider_colour,
-                                    Margin = new MarginPadding { Bottom = 10 },
-                                },
                                 new FillFlowContainer
                                 {
                                     AutoSizeAxes = Axes.Y,
@@ -126,6 +118,7 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
                                     Direction = FillDirection.Vertical,
                                     Children =
                                     [
+                                        replyMessageContainer = new(),
                                         userMessageAttachments = new FillFlowContainer
                                         {
                                             AutoSizeAxes = Axes.Y,
@@ -150,6 +143,9 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
             }
         ];
 
+        replyMessageContainer.Hide();
+        userMessageAttachments.Hide();
+
         dmChannelId.BindValueChanged(v =>
         {
             textBoxContainer.FadeTo(v.NewValue != null ? 1f : 0f, 200, Easing.OutQuint);
@@ -165,6 +161,7 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
             attachment.OnRemove += () => attachment.RemoveAndDisposeImmediately();
 
             userMessageAttachments.Add(attachment);
+            userMessageAttachments.Show();
         };
 
         messageTextBox.OnCommit += (textBox, newValue) =>
@@ -175,7 +172,8 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
                 {
                     var request = new SendMessageReqeust(DmChannelId)
                     {
-                        Content = textBox.Current.Value
+                        Content = textBox.Current.Value,
+                        ReplyToId = replyMessageContainer.HasReply ? replyMessageContainer.MessageId : null,
                     };
 
                     var channelAck = new { type = "channel_ack", channelId = DmChannelId, messageId = messagesById.Last().Key };
@@ -188,6 +186,7 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
                     Schedule(() =>
                     {
                         textBox.Current.Value = "";
+                        replyMessageContainer.ClearReply();
                     });
                 }
             });
@@ -227,13 +226,22 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
 
         var messageView = new MessageView(data, InstanceObserver?.Current.Value, InstanceObserver);
 
+        messageView.OnReply += (user, content, mId) => {
+            replyMessageContainer.SetReplyTarget(user, content, mId);
+        };
+
         if (messagesFlow.Count > 0)
         {
             var message = messagesFlow.ChildrenOfType<MessageContentContainer>().Last();
 
+            // true if the canonical key of the user in the last message view in the container equals the canincal key of current message's user
+            var canonicalKeysEquals = string.Equals(data.User.CanonicalKey(), message.WhoseMessage?.CanonicalKey());
+            // true if message doesn't have attachments or a reply
+            var canBeConsecutive = message.IsCanBeConsecutive;
+
             if (message != null
-                && string.Equals(data.User.CanonicalKey(), message.WhoseMessage?.CanonicalKey())
-                && message.IsCanBeConsecutive)
+                && canonicalKeysEquals
+                && canBeConsecutive)
             {
                 message.Add(messageView);
                 goto scroll;
@@ -242,7 +250,7 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
 
         var container = new MessageContentContainer(messageView);
         messagesById[data.Id] = messageView;
-        Schedule(() => messagesFlow.Add(container));
+        messagesFlow.Add(container);
 
     scroll:
         if (isNearBottom())
@@ -279,6 +287,8 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
 
     public bool Contains(string messageId) => messagesById.ContainsKey(messageId);
 
+    public bool GetMessage(string messageId, out MessageView message) => messagesById.TryGetValue(messageId, out message);
+
     private bool isNearBottom()
     {
         var distance = scrollContainer.ScrollableExtent - scrollContainer.Current;
@@ -287,7 +297,7 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
 
     private void scrollToBottom()
     {
-        scrollContainer.ScrollToEnd();
+        scrollContainer.ScrollToEnd(animated: false);
     }
 
     protected override void PopIn()
