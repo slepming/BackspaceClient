@@ -13,19 +13,19 @@ namespace BackspaceClient.Game.Graphics.UserInterface.Containers;
 
 public partial class StyledContextMenuContainer : ContextMenuContainer
 {
-    private static readonly Colour4 menuBackgroundColour = Colour4.FromHex("#18181B");
-    private static readonly Colour4 menuBorderColour = Colour4.FromHex("#27272A");
-    private static readonly Colour4 menuShadowColour = Colour4.Black.Opacity(0.5f);
+    private static readonly Colour4 menu_background_colour = Colour4.FromHex("#18181B");
+    private static readonly Colour4 menu_border_colour = Colour4.FromHex("#27272A");
+    private static readonly Colour4 menu_shadow_colour = Colour4.Black.Opacity(0.5f);
 
-    private static readonly Colour4 itemBackgroundNormalColour = Colour4.Transparent;
-    private static readonly Colour4 itemBackgroundHoverColour = Colour4.FromHex("#27272A");
-    private static readonly Colour4 itemBackgroundPressColour = Colour4.FromHex("#3F3F46");
+    private static readonly Colour4 item_background_normal_colour = Colour4.Transparent;
+    private static readonly Colour4 item_background_hover_colour = Colour4.FromHex("#27272A");
+    private static readonly Colour4 item_background_press_colour = Colour4.FromHex("#3F3F46");
 
-    private static readonly Colour4 textNormalColour = Colour4.FromHex("#E4E4E7");
-    private static readonly Colour4 textHoverColour = Colour4.FromHex("#FFFFFF");
-    private static readonly Colour4 textDisabledColour = Colour4.FromHex("#52525B");
+    private static readonly Colour4 text_normal_colour = Colour4.FromHex("#E4E4E7");
+    private static readonly Colour4 text_hover_colour = Colour4.FromHex("#FFFFFF");
+    private static readonly Colour4 text_disabled_colour = Colour4.FromHex("#52525B");
 
-    private static readonly Colour4 scrollbarColour = Colour4.FromHex("#3F3F46");
+    private static readonly Colour4 scrollbar_colour = Colour4.FromHex("#3F3F46");
 
     protected override Menu CreateMenu() => new StyledContextMenu();
 
@@ -39,11 +39,11 @@ public partial class StyledContextMenuContainer : ContextMenuContainer
         public StyledContextMenu()
             : base(Direction.Vertical)
         {
-            BackgroundColour = menuBackgroundColour;
+            BackgroundColour = menu_background_colour;
 
             MaskingContainer.CornerRadius = corner_radius;
             MaskingContainer.BorderThickness = border_thickness;
-            MaskingContainer.BorderColour = menuBorderColour;
+            MaskingContainer.BorderColour = menu_border_colour;
 
             ItemsContainer.Padding = new MarginPadding(4);
         }
@@ -92,8 +92,8 @@ public partial class StyledContextMenuContainer : ContextMenuContainer
         public StyledDrawableMenuItem(MenuItem item)
             : base(item)
         {
-            BackgroundColour = itemBackgroundNormalColour;
-            BackgroundColourHover = itemBackgroundHoverColour;
+            BackgroundColour = item_background_normal_colour;
+            BackgroundColourHover = item_background_hover_colour;
             Masking = true;
             CornerRadius = item_corner_radius;
 
@@ -123,7 +123,7 @@ public partial class StyledContextMenuContainer : ContextMenuContainer
         {
             if (!Item.Action.Disabled)
             {
-                Background.FadeColour(itemBackgroundPressColour, 50, Easing.OutQuint);
+                Background.FadeColour(item_background_press_colour, 50, Easing.OutQuint);
                 text.ScaleTo(0.98f, 50, Easing.OutQuint);
             }
 
@@ -141,21 +141,21 @@ public partial class StyledContextMenuContainer : ContextMenuContainer
         {
             if (Item.Action.Disabled)
             {
-                Background.FadeColour(itemBackgroundNormalColour, 150, Easing.OutQuint);
-                text.NormalText.FadeColour(textDisabledColour, 150, Easing.OutQuint);
+                Background.FadeColour(item_background_normal_colour, 150, Easing.OutQuint);
+                text.NormalText.FadeColour(text_disabled_colour, 150, Easing.OutQuint);
                 text.BoldText.FadeOut(150, Easing.OutQuint);
                 return;
             }
 
             if (IsHovered)
             {
-                Background.FadeColour(itemBackgroundHoverColour, 120, Easing.OutQuint);
+                Background.FadeColour(item_background_hover_colour, 120, Easing.OutQuint);
                 text.NormalText.FadeOut(120, Easing.OutQuint);
                 text.BoldText.FadeIn(120, Easing.OutQuint);
             }
             else
             {
-                Background.FadeColour(itemBackgroundNormalColour, 150, Easing.OutQuint);
+                Background.FadeColour(item_background_normal_colour, 150, Easing.OutQuint);
                 text.NormalText.FadeIn(150, Easing.OutQuint);
                 text.BoldText.FadeOut(150, Easing.OutQuint);
             }
@@ -192,7 +192,7 @@ public partial class StyledContextMenuContainer : ContextMenuContainer
                         Anchor = Anchor.CentreLeft,
                         Origin = Anchor.CentreLeft,
                         Font = FrameworkFont.Regular.With(size: fontSize),
-                        Colour = textNormalColour,
+                        Colour = text_normal_colour,
                     },
                     BoldText = new SpriteText
                     {
@@ -201,7 +201,7 @@ public partial class StyledContextMenuContainer : ContextMenuContainer
                         Anchor = Anchor.CentreLeft,
                         Origin = Anchor.CentreLeft,
                         Font = FrameworkFont.Regular.With(size: fontSize, weight: "Bold"),
-                        Colour = textHoverColour,
+                        Colour = text_hover_colour,
                     }
                 ];
             }

@@ -234,9 +234,14 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
         {
             var message = messagesFlow.ChildrenOfType<MessageContentContainer>().Last();
 
+            // true if the canonical key of the user in the last message view in the container equals the canincal key of current message's user
+            var canonicalKeysEquals = string.Equals(data.User.CanonicalKey(), message.WhoseMessage?.CanonicalKey());
+            // true if message doesn't have attachments or a reply
+            var canBeConsecutive = message.IsCanBeConsecutive;
+
             if (message != null
-                && string.Equals(data.User.CanonicalKey(), message.WhoseMessage?.CanonicalKey())
-                && message.IsCanBeConsecutive)
+                && canonicalKeysEquals
+                && canBeConsecutive)
             {
                 message.Add(messageView);
                 goto scroll;
@@ -245,7 +250,7 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
 
         var container = new MessageContentContainer(messageView);
         messagesById[data.Id] = messageView;
-        Schedule(() => messagesFlow.Add(container));
+        messagesFlow.Add(container);
 
     scroll:
         if (isNearBottom())
