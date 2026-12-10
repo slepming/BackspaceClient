@@ -1,5 +1,4 @@
 ﻿using BackspaceClient.Game.Screens;
-using osu.Framework.Allocation;
 using osu.Framework.Screens;
 
 namespace BackspaceClient.Game
