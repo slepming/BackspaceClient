@@ -82,7 +82,7 @@ public partial class StyledContextMenuContainer : ContextMenuContainer
         protected override ScrollContainer<Drawable> CreateScrollContainer(Direction direction) => new StyledScrollContainer(direction);
     }
 
-    private partial class StyledDrawableMenuItem : DrawableMenuItem
+    public partial class StyledDrawableMenuItem : DrawableMenuItem
     {
         private const float item_corner_radius = 5f;
         private const float text_size = 15f;

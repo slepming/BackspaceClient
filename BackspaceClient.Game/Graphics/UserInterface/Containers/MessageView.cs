@@ -319,6 +319,6 @@ public partial class MessageView : CompositeDrawable, IHasContextMenu
             MessageId = MessageId
         };
 
-        observer.PerformAPIRequest(request);
+        observer?.PerformAPIRequest(request);
     }
 }
