@@ -2,6 +2,7 @@ using System.Linq;
 using BackspaceClient.Game.Configuration;
 using BackspaceClient.Game.Graphics.UserInterface.Containers.Cursor;
 using BackspaceClient.Game.Input.Bindings;
+using BackspaceClient.Game.Utils;
 using BackspaceClient.Resources;
 using osu.Framework.Allocation;
 using osu.Framework.Configuration;
@@ -54,6 +55,10 @@ namespace BackspaceClient.Game
 
             InstanceConfiguration = new(Storage);
             dependencies.CacheAs(InstanceConfiguration);
+
+            var powerStatus = GetBatteryInfo();
+            if (powerStatus != null)
+                dependencies.CacheAs(powerStatus);
 
             base.Content.Add(new SafeAreaContainer()
             {
@@ -126,5 +131,7 @@ namespace BackspaceClient.Game
             AddFont(Resources, @"Fonts/Inter/Inter-Bold");
             AddFont(Resources, @"Fonts/Inter/Inter-BoldItalic");
         }
+
+        protected virtual BatteryInfo GetBatteryInfo() => null;
     }
 }

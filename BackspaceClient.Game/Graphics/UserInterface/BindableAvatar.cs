@@ -4,7 +4,6 @@ using osu.Framework.Bindables;
 using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
-using osu.Framework.Logging;
 
 namespace BackspaceClient.Game.Graphics.UserInterface;
 
@@ -38,7 +37,6 @@ public partial class BindableAvatar(Bindable<string> avatarUrl, Bindable<string>
         {
             if (string.IsNullOrEmpty(v.NewValue)) return;
 
-            Logger.Log(v.NewValue);
             circleAvatar.Colour = ColourParsing.Parse(v.NewValue);
         }, true);
     }
