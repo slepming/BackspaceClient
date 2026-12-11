@@ -8,6 +8,7 @@ using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Graphics.Sprites;
+using osu.Framework.Logging;
 using osuTK;
 
 namespace BackspaceClient.Game.Tests.Visual.UserInterface;
@@ -15,6 +16,10 @@ namespace BackspaceClient.Game.Tests.Visual.UserInterface;
 public partial class ChatHeaderBarOverlayTestScene : BackspaceClientTestScene
 {
     private ChatHeaderBarOverlay bar;
+
+    private DependencyContainer dependencies;
+
+    private TestBatteryInfo batteryInfo = new();
 
     [SetUp]
     public void Setup()
@@ -36,6 +41,31 @@ public partial class ChatHeaderBarOverlayTestScene : BackspaceClientTestScene
         AddStep("Change username", () => bar.Username.Value = DataGenerator.RandomString(10));
         AddStep("Change Display name", () => bar.DisplayName.Value = DataGenerator.RandomString(10));
     }
+
+    [Test]
+    public void Battery()
+    {
+        AddStep("Toggle bar", () => bar.ToggleVisibility());
+        AddSliderStep("Battery charge level", 0.0, 1.0, 0.5, v => batteryInfo.CL.Value = v);
+        AddAssert("Check charge level", () => batteryInfo.ChargeLevel == batteryInfo.CL.Value);
+    }
+
+    protected override IReadOnlyDependencyContainer CreateChildDependencies(IReadOnlyDependencyContainer parent)
+    {
+        dependencies = new(parent);
+        dependencies.CacheAs<BatteryInfo>(batteryInfo);
+
+        return dependencies;
+    }
+}
+
+internal class TestBatteryInfo : BatteryInfo
+{
+    public BindableDouble CL { get; } = new();
+    public override double? ChargeLevel => CL.Value;
+
+    public BindableBool OB { get; } = new();
+    public override bool OnBattery => true;
 }
 
 internal partial class ChatHeaderBarOverlay : OverlayContainer
@@ -46,25 +76,37 @@ internal partial class ChatHeaderBarOverlay : OverlayContainer
     private static readonly Colour4 username_colour = Colour4.FromHex("#F4F4F5");
     private static readonly Colour4 display_name_colour = Colour4.FromHex("#71717A");
 
+    private static readonly Colour4 battery_border_colour = new Colour4(0.153f, 0.153f, 0.165f, 1f); // From hex don't working here. Idk
+    private static readonly Colour4 battery_bg_colour = new Colour4(0.035f, 0.035f, 0.043f, 1f);
+    private static readonly Colour4 battery_ok_colour = new Colour4(0.133f, 0.773f, 0.369f, 1f);
+    private static readonly Colour4 battery_warn_colour = new Colour4(0.961f, 0.620f, 0.043f, 1f);
+    private static readonly Colour4 battery_low_colour = new Colour4(0.937f, 0.267f, 0.267f, 1f);
+    private static readonly Colour4 battery_text_colour = new Colour4(0.631f, 0.631f, 0.667f, 1f);
+
     private const float bar_height = 52f;
     private const float avatar_size = 32f;
+    private const float battery_width = 34f;
+    private const float battery_height = 18f;
 
     public Bindable<string> Username { get; } = new();
     public Bindable<string> DisplayName { get; } = new();
     public Bindable<string> AvatarUrl { get; } = new();
     public Bindable<string> AvatarColor { get; } = new("sky");
 
-    private Bindable<float> battery { get; } = new(0f);
-
     private readonly string instanceUrl;
 
     private Container avatarContainer;
     private Container batteryContainer;
-
     private Box batteryIndicator;
+    private SpriteText batteryPercentText;
 
     private SpriteText usernameText;
     private SpriteText displayNameText;
+
+    [Resolved(canBeNull: true)]
+    private BatteryInfo batteryInfo { get; set; }
+
+    private double? chargeLevel => batteryInfo?.ChargeLevel;
 
     public ChatHeaderBarOverlay(string currentInstance = null)
     {
@@ -123,7 +165,11 @@ internal partial class ChatHeaderBarOverlay : OverlayContainer
                     new Container
                     {
                         RelativeSizeAxes = Axes.Both,
-                        Padding = new MarginPadding { Left = avatar_size + 12 },
+                        Padding = new MarginPadding
+                        {
+                            Left = avatar_size + 12,
+                            Right = battery_width + 48,
+                        },
                         Children =
                         [
                             usernameText = new SpriteText
@@ -146,31 +192,38 @@ internal partial class ChatHeaderBarOverlay : OverlayContainer
                             }
                         ]
                     },
-                    batteryContainer = new()
+                    batteryPercentText = new SpriteText
                     {
-                        Width = 50,
-                        Height = 30,
                         Anchor = Anchor.CentreRight,
                         Origin = Anchor.CentreRight,
-                        Margin = new(5f),
+                        Position = new Vector2(-(battery_width + 8f), 0f),
+                        Font = new FontUsage(family: BackspaceFonts.Inter, size: 12, weight: "Bold"),
+                        Colour = battery_text_colour,
+                    },
+                    batteryContainer = new Container
+                    {
+                        Width = battery_width,
+                        Height = battery_height,
+                        Anchor = Anchor.CentreRight,
+                        Origin = Anchor.CentreRight,
                         Masking = true,
-                        BorderColour = Colour4.White,
-                        BorderThickness = 4f,
-                        CornerRadius = 3f,
+                        BorderColour = battery_border_colour,
+                        BorderThickness = 1.5f,
+                        CornerRadius = 4f,
                         Children =
                         [
-                            new Box()
+                            new Box
                             {
-                                Colour = Colour4.Transparent,
                                 RelativeSizeAxes = Axes.Both,
+                                Colour = battery_bg_colour,
                             },
-                            batteryIndicator = new Box()
+                            batteryIndicator = new Box
                             {
                                 RelativeSizeAxes = Axes.Both,
-                                Size = new(0.1f, 0.8f),
+                                Size = new Vector2(0f, 1f),
                                 Anchor = Anchor.CentreLeft,
                                 Origin = Anchor.CentreLeft,
-                                Colour = Colour4.Pink,
+                                Colour = battery_ok_colour,
                             }
                         ]
                     }
@@ -194,6 +247,35 @@ internal partial class ChatHeaderBarOverlay : OverlayContainer
             displayNameText.Text = d.NewValue ?? string.Empty;
             updateTextPositions();
         }, true);
+
+        updateBattery();
+        Scheduler.AddDelayed(updateBattery, 3000, true);
+    }
+
+    private void updateBattery()
+    {
+        Logger.Log($"Charge level: {chargeLevel}");
+
+        if (chargeLevel is not double level)
+        {
+            batteryPercentText.Text = string.Empty;
+            batteryIndicator.ResizeWidthTo(0f, 200, Easing.OutQuint);
+            return;
+        }
+
+        float clamped = System.Math.Clamp((float)level, 0f, 1f);
+        int percent = System.Math.Clamp((int)System.Math.Round(clamped * 100f), 0, 100);
+
+        Colour4 levelColour = percent <= 10
+            ? battery_low_colour
+            : percent <= 20
+                ? battery_warn_colour
+                : battery_ok_colour;
+
+        batteryPercentText.Text = $"{percent}%";
+        batteryPercentText.FadeColour(levelColour, 200, Easing.OutQuint);
+        batteryIndicator.ResizeWidthTo(clamped, 250, Easing.OutQuint);
+        batteryIndicator.FadeColour(levelColour, 200, Easing.OutQuint);
     }
 
     private void updateTextPositions()
@@ -228,4 +310,3 @@ internal partial class ChatHeaderBarOverlay : OverlayContainer
             .MoveToY(-bar_height, 200, Easing.InQuint);
     }
 }
-
