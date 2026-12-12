@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using BackspaceClient.Game.Graphics.UserInterface.Containers;
+using BackspaceClient.Game.Models;
+using BackspaceClient.Game.Online.API.Response;
 using BackspaceClient.Game.Utils;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
@@ -34,6 +36,9 @@ public partial class UserCardContainer : Container, IFilterable
 
     private static readonly Colour4 triangles_colour = Colour4.FromHex("#27272A");
 
+    /// <summary>
+    /// DM Chat Id
+    /// </summary>
     public string Id { get; set; } = string.Empty;
 
     public bool MatchingFilter
@@ -62,7 +67,9 @@ public partial class UserCardContainer : Container, IFilterable
     public BindableBool Enabled { get; } = new();
     public BindableInt UnreadMessagesCount { get; } = new(0);
 
-    public Action<string, BindableBool> Action
+    public User User { get; set; }
+
+    public Action<DmPeer, BindableBool> Action // What the fuck is this?
     {
         get;
         set
@@ -288,7 +295,7 @@ public partial class UserCardContainer : Container, IFilterable
     protected override bool OnClick(ClickEvent e)
     {
         if (Enabled.Value)
-            Action?.Invoke(Id, Selected);
+            Action?.Invoke(new DmPeer { User = User, DmChannelId = Id }, Selected);
 
         return true;
     }

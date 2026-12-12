@@ -29,6 +29,9 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
     private readonly Dictionary<string, MessageView> messagesById = new();
 
     private bool scrollToEndPending = false;
+
+    public Bindable<User> ChatPartner { get; } = new();
+
     public string DmChannelId
     {
         get => dmChannelId.Value;
@@ -45,8 +48,9 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
 
     private BackspaceClientTextBox messageTextBox;
     private BasicButton fileSelectorButton;
-    private ReplyMessageContainer replyMessageContainer;
 
+    private ReplyMessageContainer replyMessageContainer;
+    private ChatHeaderBarOverlay barOverlay;
     private BasicScrollContainer scrollContainer;
     private FillFlowContainer messagesFlow, userMessageAttachments;
     private Container textBoxContainer;
@@ -84,6 +88,7 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
                 {
                     new Drawable[]
                     {
+
                         scrollContainer = new BackspaceScrollContainer
                         {
                             RelativeSizeAxes = Axes.Both,
@@ -140,7 +145,8 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
                         }
                     ]
                 }
-            }
+            },
+            barOverlay = new(InstanceObserver?.Current.Value),
         ];
 
         replyMessageContainer.Hide();
@@ -195,7 +201,11 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
 
     protected override void LoadComplete()
     {
+        // After start we change focus to the text box.
+        // Each user starts the chat and immediately starts typing
         GetContainingFocusManager().ChangeFocus(messageTextBox);
+
+        ChatPartner.BindValueChanged(v => updateBarInfo(v.NewValue), true);
 
         base.LoadComplete();
     }
@@ -211,6 +221,15 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
             scrollToEndPending = false;
             scrollToBottom();
         }
+    }
+
+    private void updateBarInfo(User u)
+    {
+        if (u == null) return;
+        barOverlay.Username.Value = u.Username;
+        barOverlay.AvatarColor.Value = u.AvatarColor;
+        barOverlay.AvatarUrl.Value = u.Avatar;
+        barOverlay.DisplayName.Value = u.DisplayName;
     }
 
     /// <summary>
@@ -260,7 +279,7 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
     }
 
     /// <summary>
-    /// Delete or mark message as deleted
+    /// Delete the message and mark a message as deleted or silent delete a message without mark.
     /// </summary>
     public void RemoveMessage(string messageId, bool silent = false)
     {
@@ -303,11 +322,13 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
     protected override void PopIn()
     {
         this.FadeIn(250, Easing.OutQuint).MoveToX(0, 300, Easing.OutQuint);
+        barOverlay.Show();
     }
 
     protected override void PopOut()
     {
         this.FadeOut(200, Easing.InQuint).MoveToX(30, 250, Easing.InQuint);
+        barOverlay.Hide();
     }
 
     public bool OnPressed(KeyBindingPressEvent<GlobalActions> e)

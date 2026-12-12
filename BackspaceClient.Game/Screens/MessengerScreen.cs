@@ -71,15 +71,15 @@ public partial class MessengerScreen : Screen, IKeyBindingHandler<GlobalActions>
 
         sideBar.Selected.BindValueChanged(c =>
         {
-            if (string.IsNullOrEmpty(c.NewValue)) return;
+            if (c.NewValue == null) return;
 
-            chatContainer.DmChannelId = c.NewValue;
+            chatContainer.DmChannelId = c.NewValue.DmChannelId;
 
             Task.Run(() =>
             {
                 lock (instanceObserver)
                 {
-                    var messageRequest = new GetMessagesRequest(c.NewValue);
+                    var messageRequest = new GetMessagesRequest(c.NewValue.DmChannelId);
                     instanceObserver.PerformAPIRequest(messageRequest);
 
                     Schedule(() =>
@@ -93,6 +93,8 @@ public partial class MessengerScreen : Screen, IKeyBindingHandler<GlobalActions>
                                 chatContainer.AddOrUpdateMessage(message, true);
                             }
                         }
+
+                        chatContainer.ChatPartner.Value = c.NewValue.User;
 
                         if (chatContainer.State.Value != Visibility.Visible) chatContainer.ToggleVisibility();
                     });
