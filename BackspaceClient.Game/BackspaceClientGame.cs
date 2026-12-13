@@ -1,4 +1,6 @@
 ﻿using BackspaceClient.Game.Screens;
+using BackspaceClient.Game.Utils;
+using osu.Framework;
 using osu.Framework.Screens;
 
 namespace BackspaceClient.Game
@@ -11,5 +13,7 @@ namespace BackspaceClient.Game
 
             ScreenStack.Push(new LoginScreen());
         }
+
+        protected override BatteryInfo GetBatteryInfo() => FrameworkEnvironment.UseSDL3 ? new SDL3BatteryInfo() : new SDL2BatteryInfo();
     }
 }

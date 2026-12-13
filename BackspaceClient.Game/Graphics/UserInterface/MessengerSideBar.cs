@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using BackspaceClient.Game.Extensions;
 using BackspaceClient.Game.Graphics.UserInterface.Containers;
+using BackspaceClient.Game.Models;
 using BackspaceClient.Game.Online.API.Response;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
@@ -33,7 +34,7 @@ public partial class MessengerSideBar : Container, IHandleGlobalKeyboardInput
     private const float search_height = 36f;
     private const float search_header_height = search_height + 20f;
 
-    public readonly Bindable<string> Selected = new();
+    public readonly Bindable<DmPeer> Selected = new();
 
     public IDictionary<string, UserCardContainer> Channels { get; } = new Dictionary<string, UserCardContainer>();
 
@@ -177,7 +178,7 @@ public partial class MessengerSideBar : Container, IHandleGlobalKeyboardInput
             {
                 var children = usersFlow.ChildrenOfType<UserCardContainer>().First(f => f.Alpha > 0);
 
-                children.Action?.Invoke(children.Id, children.Selected);
+                children.Action?.Invoke(new DmPeer { User = children.User, DmChannelId = children.Id }, children.Selected);
             }
         };
     }
@@ -240,7 +241,7 @@ public partial class MessengerSideBar : Container, IHandleGlobalKeyboardInput
 
                     s.Value = true;
                     Selected.Value = id;
-                    Channels.Values.Where(c => c.Id != id).ForEach(c => c.Selected.Value = false);
+                    Channels.Values.Where(c => c.Id != id.DmChannelId).ForEach(c => c.Selected.Value = false);
                 }
             };
             Users[user.CanonicalKey()] = key;
@@ -248,6 +249,7 @@ public partial class MessengerSideBar : Container, IHandleGlobalKeyboardInput
             usersFlow.Add(card);
         }
 
+        card.User = user;
         card.Username.Value = user.Username;
         card.DisplayName.Value = user.DisplayName ?? user.Username;
         card.AvatarUrl.Value = user.Avatar;
