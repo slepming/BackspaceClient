@@ -51,7 +51,7 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
 
     private ReplyMessageContainer replyMessageContainer;
     private ChatHeaderBarOverlay barOverlay;
-    private BasicScrollContainer scrollContainer;
+    private ChatScrollContainer scrollContainer;
     private FillFlowContainer messagesFlow, userMessageAttachments;
     private Container textBoxContainer;
 
@@ -89,7 +89,7 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
                     new Drawable[]
                     {
 
-                        scrollContainer = new BackspaceScrollContainer
+                        scrollContainer = new ChatScrollContainer
                         {
                             RelativeSizeAxes = Axes.Both,
                             ScrollbarOverlapsContent = false,
