@@ -30,15 +30,18 @@ public partial class ImageViewerTitleBar : CompositeDrawable
     private readonly Drawable movableTarget;
 
     private LocalisableString title, subtitle;
+    private IconUsage icon;
 
     public Action OnClose { get; init; }
 
-    public ImageViewerTitleBar(LocalisableString title, LocalisableString subtitle, Drawable movableTarget)
+    public ImageViewerTitleBar(LocalisableString title, LocalisableString subtitle, IconUsage icon, Drawable movableTarget)
     {
         this.movableTarget = movableTarget;
 
         this.title = title;
         this.subtitle = subtitle;
+
+        this.icon = icon;
 
         RelativeSizeAxes = Axes.X;
         Height = HEIGHT;
@@ -83,7 +86,7 @@ public partial class ImageViewerTitleBar : CompositeDrawable
                         Anchor = Anchor.CentreLeft,
                         Origin = Anchor.CentreLeft,
                         Size = new Vector2(14),
-                        Icon = FontAwesome.Solid.Image,
+                        Icon = icon,
                         Colour = icon_colour,
                     },
                     new SpriteText
