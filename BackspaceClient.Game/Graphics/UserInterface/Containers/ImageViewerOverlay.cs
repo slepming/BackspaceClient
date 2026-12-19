@@ -16,6 +16,8 @@ public partial class ImageViewerOverlay : OverlayContainer
 
     private WindowContainer windowContainer;
 
+    private Sprite imageSprite;
+
     public ImageViewerOverlay()
     {
         RelativeSizeAxes = Axes.Both;
@@ -38,14 +40,24 @@ public partial class ImageViewerOverlay : OverlayContainer
                 Icon = FontAwesome.Solid.Image,
             }
         ];
+        windowContainer.Add(imageSprite = new Sprite
+        {
+            RelativeSizeAxes = Axes.Both,
+            FillMode = FillMode.Fit,
+            Anchor = Anchor.Centre,
+            Origin = Anchor.Centre,
+        });
     }
+
+
+    public void SetImage(Texture texture) => imageSprite.Texture = texture;
 
     public void ShowImage(Texture texture)
     {
         if (texture == null)
             return;
 
-        windowContainer.SetImage(texture);
+        SetImage(texture);
         windowContainer.Position = Vector2.Zero;
         Show();
     }

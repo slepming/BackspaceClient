@@ -20,13 +20,15 @@ public partial class WindowContainer : Container
     private const float window_corner_radius = 12f;
     private const float window_border_thickness = 1.2f;
 
-    private Sprite imageSprite;
     private ImageViewerTitleBar titleBar;
 
     public LocalisableString Title { get; set; } = "";
     public LocalisableString Subtitle { get; set; } = "";
 
     public IconUsage Icon = FontAwesome.Solid.Bookmark;
+
+    private Container content = new() { RelativeSizeAxes = Axes.Both, Masking = true };
+    protected override Container<Drawable> Content => content;
 
     public Action OnClose { get; init; }
 
@@ -76,17 +78,9 @@ public partial class WindowContainer : Container
                         Bottom = 12,
                         Horizontal = 12,
                     },
-                    Child = imageSprite = new Sprite
-                    {
-                        RelativeSizeAxes = Axes.Both,
-                        FillMode = FillMode.Fit,
-                        Anchor = Anchor.Centre,
-                        Origin = Anchor.Centre,
-                    }
+                    Child = content
                 }
         ];
     }
-
-    public void SetImage(Texture texture) => imageSprite.Texture = texture;
 }
 
