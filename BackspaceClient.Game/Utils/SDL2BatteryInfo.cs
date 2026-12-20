@@ -1,5 +1,3 @@
-using SDL;
-
 namespace BackspaceClient.Game.Utils;
 
 public class SDL2BatteryInfo : BatteryInfo

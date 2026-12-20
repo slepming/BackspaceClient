@@ -26,6 +26,7 @@ public partial class ChatContainerTestScene : BackspaceClientTestScene
                 DmChannelId = "osu best game in the all world",
             });
 
+            chat.ChatPartner.Value = DataGenerator.CreateUser();
             chat.ToggleVisibility();
         });
     }
