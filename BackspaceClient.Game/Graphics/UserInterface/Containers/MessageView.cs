@@ -24,7 +24,9 @@ public partial class MessageView : CompositeDrawable, IHasContextMenu
 {
     private static readonly string[] supported_image_mimetypes = ["image/png", "image/webp", "image/jpeg"];
 
-    private static readonly Colour4 username_colour = Colour4.FromHex("#F4F4F5");
+    private static readonly Colour4 partner_username_colour = Colour4.FromHex("#D4D4D8");
+    private static readonly Colour4 owner_username_colour = Colour4.FromHex("#F59E0B");
+
     private static readonly Colour4 text_normal = Colour4.FromHex("#D4D4D8");
     private static readonly Colour4 text_hover = Colour4.FromHex("#FFFFFF");
     private static readonly Colour4 text_deleted = Colour4.FromHex("#52525B");
@@ -35,12 +37,15 @@ public partial class MessageView : CompositeDrawable, IHasContextMenu
     private static readonly Colour4 reply_username_colour = Colour4.FromHex("#A1A1AA");
     private static readonly Colour4 reply_content_colour = Colour4.FromHex("#71717A");
 
+    private static readonly Anchor chat_owner_position = Anchor.TopRight;
+    private static readonly Anchor chat_partner_position = Anchor.TopLeft;
+
     public MessageModel Model { get; }
-    public BindableBool IsConsecutive { get; } = new();
 
+    /// <summary>
+    /// Message identificator
+    /// </summary>
     public string MessageId => Model.Id;
-
-    public bool IsCanBeConsecutive => Model.Attachments.Count == 0 || Model.ReplyTo.Value == null;
 
     [Resolved]
     private Clipboard clipboard { get; set; }
@@ -51,6 +56,14 @@ public partial class MessageView : CompositeDrawable, IHasContextMenu
         new("Delete", deleteContentManually),
         new("Reply", () => OnReply?.Invoke(Model.User, Model.Content.Value, Model.Id)),
     ];
+
+    public bool BelongsOwner
+    {
+        get => belongsOwner.Value;
+        set => belongsOwner.Value = value;
+    }
+
+    private BindableBool belongsOwner { get; } = new();
 
     private SpriteText usernameText;
     private SpriteText editedMarker;
@@ -151,12 +164,14 @@ public partial class MessageView : CompositeDrawable, IHasContextMenu
             Direction = FillDirection.Horizontal,
             Spacing = new Vector2(6, 0),
             Margin = new MarginPadding { Bottom = 1 },
+            Anchor = BelongsOwner ? chat_owner_position : chat_partner_position,
+            Origin = BelongsOwner ? chat_owner_position : chat_partner_position,
             Children =
             [
                 usernameText = new SpriteText
                 {
                     Font = new FontUsage(family: BackspaceFonts.Inter, size: 15, weight: "Bold"),
-                    Colour = username_colour,
+                    Colour = BelongsOwner ? owner_username_colour : partner_username_colour,
                     Anchor = Anchor.BottomLeft,
                     Origin = Anchor.BottomLeft,
                 },

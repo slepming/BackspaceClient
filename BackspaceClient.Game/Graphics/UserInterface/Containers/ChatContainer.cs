@@ -243,7 +243,10 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
             return;
         }
 
-        var messageView = new MessageView(data, InstanceObserver?.Current.Value, InstanceObserver);
+        var messageView = new MessageView(data, InstanceObserver?.Current.Value, InstanceObserver)
+        {
+            BelongsOwner = !ChatPartner.Value.Username.Equals(data.User.Username)
+        };
 
         messageView.OnReply += (user, content, mId) => {
             replyMessageContainer.SetReplyTarget(user, content, mId);

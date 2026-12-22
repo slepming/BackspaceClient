@@ -18,8 +18,14 @@ public partial class MessageContentContainer : CompositeDrawable
 
     private readonly List<MessageView> messages = [];
 
+    /// <summary>
+    /// Checks the possibility to consecutive message
+    /// </summary>
     public bool IsCanBeConsecutive => messages.Last().Model.Attachments.Count == 0 || messages.Last().Model.ReplyTo.Value == null;
 
+    /// <summary>
+    /// Owner of sequential messages
+    /// </summary>
     public User WhoseMessage
     {
         get

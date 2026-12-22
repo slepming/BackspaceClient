@@ -86,6 +86,8 @@ public partial class MessengerScreen : Screen, IKeyBindingHandler<GlobalActions>
                     {
                         chatContainer.ClearMessages();
 
+                        chatContainer.ChatPartner.Value = c.NewValue.User;
+
                         if (messageRequest.Response != null)
                         {
                             foreach (var message in messageRequest.Response)
@@ -93,8 +95,6 @@ public partial class MessengerScreen : Screen, IKeyBindingHandler<GlobalActions>
                                 chatContainer.AddOrUpdateMessage(message, true);
                             }
                         }
-
-                        chatContainer.ChatPartner.Value = c.NewValue.User;
 
                         if (chatContainer.State.Value != Visibility.Visible) chatContainer.ToggleVisibility();
                     });
