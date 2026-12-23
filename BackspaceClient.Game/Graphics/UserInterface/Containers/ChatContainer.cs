@@ -248,7 +248,8 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
             BelongsOwner = !ChatPartner.Value.Username.Equals(data.User.Username)
         };
 
-        messageView.OnReply += (user, content, mId) => {
+        messageView.OnReply += (user, content, mId) =>
+        {
             replyMessageContainer.SetReplyTarget(user, content, mId);
         };
 

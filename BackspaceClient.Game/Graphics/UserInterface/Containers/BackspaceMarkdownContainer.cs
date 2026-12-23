@@ -1,7 +1,6 @@
 using BackspaceClient.Game.Utils;
 using Markdig.Syntax;
 using osu.Framework.Allocation;
-using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers.Markdown;
 using osu.Framework.Graphics.Sprites;
 using osu.Framework.Logging;
@@ -23,20 +22,28 @@ public partial class BackspaceMarkdownContainer : MarkdownContainer
     /// <summary>
     /// Visualises a message that displays when a <see cref="IMarkdownObject"/> doesn't have a visual implementation.
     /// </summary>
-    private partial class BackspaceNotImplementedMarkdown : NotImplementedMarkdown, IMarkdownTextComponent
+    private partial class BackspaceNotImplementedMarkdown : NotImplementedMarkdown
     {
         private string text;
+
+        [Resolved]
+        private IMarkdownTextComponent parentTextComponent { get; set; } = null;
 
         public BackspaceNotImplementedMarkdown(IMarkdownObject markdownObject, string text) : base(markdownObject)
         {
             this.text = text;
         }
 
-        [BackgroundDependencyLoader]
-        private void load()
+        protected override void LoadComplete()
         {
-            InternalChild = CreateSpriteText().With(s => { s.Text = text; s.Colour = Colour4.White; });
+            InternalChild = CreateSpriteText();
+        }
+
+        public new SpriteText CreateSpriteText()
+        {
+            var spriteText = parentTextComponent.CreateSpriteText();
+            spriteText.Text = text;
+            return spriteText;
         }
     }
-
 }

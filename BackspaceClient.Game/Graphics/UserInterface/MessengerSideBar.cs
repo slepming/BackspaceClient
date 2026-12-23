@@ -167,7 +167,8 @@ public partial class MessengerSideBar : Container, IHandleGlobalKeyboardInput
             },
         ];
 
-        searchTextBox.Current.BindValueChanged(v => {
+        searchTextBox.Current.BindValueChanged(v =>
+        {
             usersFlow.SearchTerm = v.NewValue;
             slideBarToRight();
         });
