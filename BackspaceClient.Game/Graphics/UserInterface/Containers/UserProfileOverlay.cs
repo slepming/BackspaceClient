@@ -43,15 +43,16 @@ public partial class UserProfileOverlay : OverlayContainer
     private Bindable<User> bindableUser { get; } = new();
     private Bindable<string> avatarUrl { get; } = new();
     private Bindable<string> avatarColor { get; } = new("sky");
+    private readonly BindableAvatar avatar;
 
     private readonly Action<SpriteText> defaultSpriteTextParams;
-    private readonly BindableAvatar avatar;
+
     private readonly SpriteText usernameText;
     private readonly SpriteText statusText;
     private readonly SpriteText displayNameText;
     private readonly SpriteText idText;
     private readonly SpriteText bioText;
-    private readonly SpriteText createdAtText;
+    private readonly TextWithCustomTooltip createdAtText;
     private readonly SpriteText homeInstanceText;
 
     private Container statusDot;
@@ -61,13 +62,14 @@ public partial class UserProfileOverlay : OverlayContainer
         this.defaultSpriteTextParams = defaultSpriteTextParams;
         RelativeSizeAxes = Axes.Both;
 
-        usernameText = createConfiguredSpriteText(18, "Bold", primary_text_colour);
-        statusText = createConfiguredSpriteText(11, "Bold", muted_text_colour);
-        displayNameText = createConfiguredSpriteText(13, null, primary_text_colour);
-        idText = createConfiguredSpriteText(13, null, primary_text_colour);
-        bioText = createConfiguredSpriteText(13, null, secondary_text_colour);
-        createdAtText = createConfiguredSpriteText(13, null, primary_text_colour);
-        homeInstanceText = createConfiguredSpriteText(13, null, primary_text_colour);
+        usernameText = createConfiguredSpriteText<SpriteText>(18, "Bold", primary_text_colour);
+        statusText = createConfiguredSpriteText<SpriteText>(11, "Bold", muted_text_colour);
+        displayNameText = createConfiguredSpriteText<SpriteText>(13, null, primary_text_colour);
+        idText = createConfiguredSpriteText<SpriteText>(13, null, primary_text_colour);
+        bioText = createConfiguredSpriteText<SpriteText>(13, null, secondary_text_colour);
+        createdAtText = createConfiguredSpriteText<TextWithCustomTooltip>(13, null, primary_text_colour);
+        createdAtText.TooltipString = "ISO 8601";
+        homeInstanceText = createConfiguredSpriteText<SpriteText>(13, null, primary_text_colour);
 
         avatar = new BindableAvatar(avatarUrl, avatarColor, instanceUrl)
         {
@@ -75,9 +77,9 @@ public partial class UserProfileOverlay : OverlayContainer
         };
     }
 
-    private SpriteText createConfiguredSpriteText(float size, string weight, Colour4 colour)
+    private T createConfiguredSpriteText<T>(float size, string weight, Colour4 colour) where T: SpriteText, new()
     {
-        var text = new SpriteText();
+        var text = new T();
         defaultSpriteTextParams?.Invoke(text);
 
         text.Font = text.Font.With(
@@ -302,7 +304,7 @@ public partial class UserProfileOverlay : OverlayContainer
             Children = rows,
         };
 
-        SpriteText sectionTitle = createConfiguredSpriteText(11, "Bold", section_label_colour);
+        SpriteText sectionTitle = createConfiguredSpriteText<SpriteText>(11, "Bold", section_label_colour);
         sectionTitle.Anchor = Anchor.CentreLeft;
         sectionTitle.Origin = Anchor.CentreLeft;
         sectionTitle.Position = new Vector2(14, 0);
@@ -350,7 +352,7 @@ public partial class UserProfileOverlay : OverlayContainer
 
     private Container createFieldRow(string label, SpriteText valueText, float topOffset)
     {
-        SpriteText labelText = createConfiguredSpriteText(11, "Bold", muted_text_colour);
+        SpriteText labelText = createConfiguredSpriteText<SpriteText>(11, "Bold", muted_text_colour);
         labelText.Anchor = Anchor.CentreLeft;
         labelText.Origin = Anchor.CentreLeft;
         labelText.Text = label;
