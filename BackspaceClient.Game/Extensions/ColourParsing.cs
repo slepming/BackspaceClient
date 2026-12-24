@@ -6,6 +6,9 @@ using osu.Framework.Graphics.Colour;
 
 namespace BackspaceClient.Game.Extensions;
 
+/// <summary>
+/// Colour for each of the color names
+/// </summary>
 public static class AvatarColors
 {
     public static ColourInfo Mint => ColourInfo.GradientHorizontal(Colour4.FromHex("#059669"), Colour4.FromHex("#10b981"));

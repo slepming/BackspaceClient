@@ -153,7 +153,7 @@ public partial class UserProfileOverlay : OverlayContainer
             statusText.FadeColour(statusColour, 160, Easing.OutQuint);
             statusDot.FadeColour(statusColour, 160, Easing.OutQuint);
 
-            createdAtText.Text = user.CreatedAt.ToString();
+            createdAtText.Text = DateTimeOffset.FromUnixTimeSeconds(user.CreatedAt).UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ");
             homeInstanceText.Text = string.IsNullOrWhiteSpace(user.HomeInstance)
                 ? "Native account"
                 : user.HomeInstance;

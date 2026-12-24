@@ -1,5 +1,8 @@
 using System;
+using System.Reflection;
+using BackspaceClient.Game.Extensions;
 using BackspaceClient.Game.Online.API.Response;
+using osu.Framework.Logging;
 
 namespace BackspaceClient.Game.Tests.Visual.Templates;
 
@@ -50,8 +53,16 @@ internal partial class DataGenerator
             Id = RandomString(15),
             Username = RandomString(10),
             DisplayName = RandomString(5),
-            AvatarColor = "mint"
+            AvatarColor = RandomAvatarColour(),
+            Bio = RandomString(50),
+            CreatedAt = random.NextInt64(-62135596800, 253402300799),
         };
+    }
+
+    internal static string RandomAvatarColour()
+    {
+        var avatarColors = typeof(AvatarColors).GetProperties(BindingFlags.Static | BindingFlags.Public);
+        return avatarColors[random.Next(0, avatarColors.Length)].Name.ToString();
     }
 
     internal static DmChatMessageResponse CreateMessage(bool edited = false, bool large = true)
