@@ -1,4 +1,5 @@
 using System;
+using BackspaceClient.Game.Online.API;
 using BackspaceClient.Game.Online.API.Response;
 using BackspaceClient.Game.Utils;
 using osu.Framework.Allocation;
@@ -43,7 +44,7 @@ public partial class UserProfileOverlay : OverlayContainer
     private Bindable<User> bindableUser { get; } = new();
     private Bindable<string> avatarUrl { get; } = new();
     private Bindable<string> avatarColor { get; } = new("sky");
-    private readonly BindableAvatar avatar;
+    private BindableAvatar avatar;
 
     private readonly Action<SpriteText> defaultSpriteTextParams;
 
@@ -57,7 +58,10 @@ public partial class UserProfileOverlay : OverlayContainer
 
     private Container statusDot;
 
-    public UserProfileOverlay(string instanceUrl, Action<SpriteText> defaultSpriteTextParams = default)
+    [Resolved(canBeNull: true)]
+    private InstanceObserver instanceObserver { get; set; }
+
+    public UserProfileOverlay(Action<SpriteText> defaultSpriteTextParams = default)
     {
         this.defaultSpriteTextParams = defaultSpriteTextParams;
         RelativeSizeAxes = Axes.Both;
@@ -70,11 +74,6 @@ public partial class UserProfileOverlay : OverlayContainer
         createdAtText = createConfiguredSpriteText<TextWithCustomTooltip>(13, null, primary_text_colour);
         createdAtText.TooltipString = "ISO 8601";
         homeInstanceText = createConfiguredSpriteText<SpriteText>(13, null, primary_text_colour);
-
-        avatar = new BindableAvatar(avatarUrl, avatarColor, instanceUrl)
-        {
-            RelativeSizeAxes = Axes.Both,
-        };
     }
 
     private T createConfiguredSpriteText<T>(float size, string weight, Colour4 colour) where T: SpriteText, new()
@@ -94,6 +93,12 @@ public partial class UserProfileOverlay : OverlayContainer
     [BackgroundDependencyLoader]
     private void load()
     {
+
+        avatar = new BindableAvatar(avatarUrl, avatarColor, instanceObserver?.Current.Value)
+        {
+            RelativeSizeAxes = Axes.Both,
+        };
+
         InternalChildren =
         [
             new Box
@@ -126,7 +131,7 @@ public partial class UserProfileOverlay : OverlayContainer
         bindableUser.BindValueChanged(e =>
         {
             var user = e.NewValue;
-            if (user == null) return;
+            user ??= e.OldValue;
 
             windowContainer.Title = $"{user.Username}'s profile";
 
@@ -155,7 +160,7 @@ public partial class UserProfileOverlay : OverlayContainer
             statusText.FadeColour(statusColour, 160, Easing.OutQuint);
             statusDot.FadeColour(statusColour, 160, Easing.OutQuint);
 
-            createdAtText.Text = DateTimeOffset.FromUnixTimeSeconds(user.CreatedAt).UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ");
+            createdAtText.Text = DateTimeOffset.FromUnixTimeMilliseconds(user.CreatedAt).UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ");
             homeInstanceText.Text = string.IsNullOrWhiteSpace(user.HomeInstance)
                 ? "Native account"
                 : user.HomeInstance;
@@ -196,14 +201,12 @@ public partial class UserProfileOverlay : OverlayContainer
                             RelativeSizeAxes = Axes.Both,
                             Colour = module_bg_colour,
                         },
-                        new Container
+                        new CircularContainer
                         {
                             Anchor = Anchor.TopCentre,
                             Origin = Anchor.TopCentre,
                             Size = new Vector2(avatar_size),
                             Masking = true,
-                            CornerRadius = 10f,
-                            BorderThickness = 1f,
                             BorderColour = border_colour,
                             Children =
                             [
@@ -379,8 +382,6 @@ public partial class UserProfileOverlay : OverlayContainer
 
     public void ShowProfile(User u)
     {
-        if (u == null) return;
-
         bindableUser.Value = u;
     }
 
