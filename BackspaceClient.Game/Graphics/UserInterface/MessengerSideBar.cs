@@ -36,6 +36,8 @@ public partial class MessengerSideBar : Container, IHandleGlobalKeyboardInput
 
     public readonly Bindable<DmPeer> Selected = new();
 
+    public bool IsOpened { get; private set; } = false;
+
     public IDictionary<string, UserCardContainer> Channels { get; } = new Dictionary<string, UserCardContainer>();
 
     /// <summary>
@@ -194,12 +196,14 @@ public partial class MessengerSideBar : Container, IHandleGlobalKeyboardInput
     {
         if (Position.X >= 0.0f) return;
 
+        IsOpened = true;
         this.MoveToX(expanded_x, 260, Easing.OutQuint);
         uvulaContainer.ResizeTo(new Vector2(3, 48), 300, Easing.OutQuad);
     }
 
     private void slideBarToLeft()
     {
+        IsOpened = false;
         this.MoveToX(-(drawer_width - collapsed_peek), 260, Easing.OutQuint);
         uvulaContainer.ResizeTo(new Vector2(4, 54), 300, Easing.OutQuint);
     }

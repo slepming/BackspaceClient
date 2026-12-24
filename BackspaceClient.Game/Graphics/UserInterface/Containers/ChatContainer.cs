@@ -58,6 +58,9 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
     [Resolved]
     private IRenderer renderer { get; set; }
 
+    [Resolved(canBeNull: true)]
+    private UserProfileOverlay userProfileOverlay { get; set; }
+
     protected override bool BlockPositionalInput => false;
 
     public ChatContainer(InstanceObserver observer)
@@ -206,6 +209,11 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
         GetContainingFocusManager().ChangeFocus(messageTextBox);
 
         ChatPartner.BindValueChanged(v => updateBarInfo(v.NewValue), true);
+
+        barOverlay.OnOpenUserProfile += () =>
+        {
+            userProfileOverlay?.ShowProfile(ChatPartner.Value);
+        };
 
         base.LoadComplete();
     }

@@ -29,6 +29,9 @@ public partial class MessengerScreen : Screen, IKeyBindingHandler<GlobalActions>
     [Cached]
     private ImageViewerOverlay imageViewerOverlay = new() { Depth = float.MinValue };
 
+    [Cached]
+    private UserProfileOverlay userProfileOverlay = new() { Depth = float.MinValue };
+
     [Resolved]
     private ScreenStack screenStack { get; set; }
 
@@ -46,6 +49,7 @@ public partial class MessengerScreen : Screen, IKeyBindingHandler<GlobalActions>
             Children =
             [
                 imageViewerOverlay,
+                userProfileOverlay,
                 new FillFlowContainer()
                 {
                     Direction = FillDirection.Horizontal,
