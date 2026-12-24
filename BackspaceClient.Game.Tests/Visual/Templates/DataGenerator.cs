@@ -2,7 +2,6 @@ using System;
 using System.Reflection;
 using BackspaceClient.Game.Extensions;
 using BackspaceClient.Game.Online.API.Response;
-using osu.Framework.Logging;
 
 namespace BackspaceClient.Game.Tests.Visual.Templates;
 
