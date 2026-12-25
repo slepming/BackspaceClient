@@ -76,7 +76,7 @@ public partial class UserProfileOverlay : OverlayContainer
         homeInstanceText = createConfiguredSpriteText<SpriteText>(13, null, primary_text_colour);
     }
 
-    private T createConfiguredSpriteText<T>(float size, string weight, Colour4 colour) where T: SpriteText, new()
+    private T createConfiguredSpriteText<T>(float size, string weight, Colour4 colour) where T : SpriteText, new()
     {
         var text = new T();
         defaultSpriteTextParams?.Invoke(text);
@@ -130,8 +130,7 @@ public partial class UserProfileOverlay : OverlayContainer
 
         bindableUser.BindValueChanged(e =>
         {
-            var user = e.NewValue;
-            user ??= e.OldValue;
+            var user = e.NewValue ?? e.OldValue;
 
             windowContainer.Title = $"{user.Username}'s profile";
 
@@ -167,11 +166,6 @@ public partial class UserProfileOverlay : OverlayContainer
 
             avatarColor.Value = string.IsNullOrWhiteSpace(user.AvatarColor) ? "sky" : user.AvatarColor;
             avatarUrl.Value = user.Avatar;
-
-            windowContainer.Position = Vector2.Zero;
-            Show();
-
-            Logger.Log($"User {user}");
         });
     }
 
@@ -383,6 +377,9 @@ public partial class UserProfileOverlay : OverlayContainer
     public void ShowProfile(User u)
     {
         bindableUser.Value = u;
+
+        windowContainer.Position = Vector2.Zero;
+        Show();
     }
 
     protected override void PopIn()

@@ -270,6 +270,7 @@ public partial class ChatHeaderBarOverlay : OverlayContainer
         if (e.Button == osuTK.Input.MouseButton.Left)
         {
             OnOpenUserProfile?.Invoke();
+            return true;
         }
 
         return base.OnClick(e);

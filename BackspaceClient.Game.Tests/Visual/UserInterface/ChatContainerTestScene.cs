@@ -11,7 +11,7 @@ public partial class ChatContainerTestScene : BackspaceClientTestScene
 {
     private ChatContainer chat;
 
-    private string templateMessageId;
+    private User chatPartner;
 
     [SetUp]
     public void Setup()
@@ -19,14 +19,15 @@ public partial class ChatContainerTestScene : BackspaceClientTestScene
         Schedule(() =>
         {
             Clear();
-            templateMessageId = DataGenerator.RandomString(15);
+            chatPartner = DataGenerator.CreateUser();
             Add(chat = new(null)
             {
                 RelativeSizeAxes = Axes.Both,
                 DmChannelId = "osu best game in the all world",
             });
 
-            chat.ChatPartner.Value = DataGenerator.CreateUser();
+            chat.ChatPartner.Value = chatPartner;
+
             chat.ToggleVisibility();
         });
     }
@@ -66,7 +67,7 @@ public partial class ChatContainerTestScene : BackspaceClientTestScene
         AddRepeatStep("Change/add template message", () =>
         {
             var templateMessage = DataGenerator.CreateMessage(true);
-            templateMessage.Id = templateMessageId;
+            templateMessage.Id = chatPartner.Id;
             chat.AddOrUpdateMessage(templateMessage);
         }, 5);
     }
@@ -89,24 +90,24 @@ public partial class ChatContainerTestScene : BackspaceClientTestScene
         AddStep("Add message", () =>
         {
             var templateMessage = messageWithSameUserId();
-            templateMessage.Id = templateMessageId;
+            templateMessage.Id = chatPartner.Id;
             chat.AddOrUpdateMessage(templateMessage);
         });
         AddStep("Add consecutive message", () => chat.AddOrUpdateMessage(messageWithSameUserId()));
         AddStep("Delete message", () =>
         {
-            chat.RemoveMessage(templateMessageId);
+            chat.RemoveMessage(chatPartner.Id);
         });
         AddStep("Add message", () =>
         {
             var templateMessage = DataGenerator.CreateMessage(true);
-            templateMessageId = DataGenerator.RandomString(15);
-            templateMessage.Id = templateMessageId;
+            chatPartner.Id = DataGenerator.RandomString(15);
+            templateMessage.Id = chatPartner.Id;
             chat.AddOrUpdateMessage(templateMessage);
         });
         AddStep("Silent delete message", () =>
         {
-            chat.RemoveMessage(templateMessageId, true);
+            chat.RemoveMessage(chatPartner.Id, true);
         });
     }
 
@@ -116,14 +117,14 @@ public partial class ChatContainerTestScene : BackspaceClientTestScene
         AddStep("Add message", () =>
         {
             var templateMessage = DataGenerator.CreateMessage();
-            templateMessage.Id = templateMessageId;
+            templateMessage.Id = chatPartner.Id;
             chat.AddOrUpdateMessage(templateMessage);
         });
 
         AddStep("Reply message", () =>
         {
             var templateMessage = DataGenerator.CreateMessage();
-            templateMessage.ReplyToId = templateMessageId;
+            templateMessage.ReplyToId = chatPartner.Id;
             chat.AddOrUpdateMessage(templateMessage);
         });
     }
@@ -131,7 +132,7 @@ public partial class ChatContainerTestScene : BackspaceClientTestScene
     private DmChatMessageResponse messageWithSameUserId()
     {
         var templateMessage = DataGenerator.CreateMessage();
-        templateMessage.User.Id = templateMessageId;
+        templateMessage.User.Id = chatPartner.Id;
 
         templateMessage.Content = DataGenerator.RandomString(10);
         return templateMessage;
