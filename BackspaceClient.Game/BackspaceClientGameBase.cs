@@ -72,7 +72,7 @@ namespace BackspaceClient.Game
                             Children =
                             [
 #if !DEBUG
-                                new TooltipContainer()
+                                new osu.Framework.Graphics.Cursor.TooltipContainer()
                                 {
                                     RelativeSizeAxes = Axes.Both,
                                     Child = ScreenStack

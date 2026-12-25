@@ -1,6 +1,4 @@
-﻿using UIKit;
-
-namespace BackspaceClient.iOS
+﻿namespace BackspaceClient.iOS
 {
     /// <summary>
     /// </summary>
