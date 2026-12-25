@@ -29,6 +29,9 @@ public partial class MessengerScreen : Screen, IKeyBindingHandler<GlobalActions>
     [Cached]
     private ImageViewerOverlay imageViewerOverlay = new() { Depth = float.MinValue };
 
+    [Cached]
+    private UserProfileOverlay userProfileOverlay = new() { Depth = float.MinValue };
+
     [Resolved]
     private ScreenStack screenStack { get; set; }
 
@@ -46,6 +49,7 @@ public partial class MessengerScreen : Screen, IKeyBindingHandler<GlobalActions>
             Children =
             [
                 imageViewerOverlay,
+                userProfileOverlay,
                 new FillFlowContainer()
                 {
                     Direction = FillDirection.Horizontal,
@@ -86,6 +90,8 @@ public partial class MessengerScreen : Screen, IKeyBindingHandler<GlobalActions>
                     {
                         chatContainer.ClearMessages();
 
+                        chatContainer.ChatPartner.Value = c.NewValue.User;
+
                         if (messageRequest.Response != null)
                         {
                             foreach (var message in messageRequest.Response)
@@ -93,8 +99,6 @@ public partial class MessengerScreen : Screen, IKeyBindingHandler<GlobalActions>
                                 chatContainer.AddOrUpdateMessage(message, true);
                             }
                         }
-
-                        chatContainer.ChatPartner.Value = c.NewValue.User;
 
                         if (chatContainer.State.Value != Visibility.Visible) chatContainer.ToggleVisibility();
                     });

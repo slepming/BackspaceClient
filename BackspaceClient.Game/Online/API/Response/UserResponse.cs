@@ -69,6 +69,14 @@ public sealed class User
 
     [JsonIgnore]
     public bool IsNative => HomeInstance == null;
+
+    public override string ToString()
+    {
+        return $"User {{ Id = {Id}, Username = {Username}, DisplayName = {DisplayName ?? "null"}, " +
+               $"Status = {Status}, IsAdmin = {IsAdmin}, IsFederated = {IsFederated}, " +
+               $"HomeInstance = {HomeInstance ?? "null"}, CreatedAt = {CreatedAt}, " +
+               $"ReplicatedInstances = {ReplicatedInstances.Count} }}";
+    }
 }
 
 public class ReplicatedInstance

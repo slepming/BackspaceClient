@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 using BackspaceClient.Game.Graphics.UserInterface;
-using BackspaceClient.Game.Online.API.Response;
+using BackspaceClient.Game.Tests.Visual.Templates;
 using NUnit.Framework;
 
 namespace BackspaceClient.Game.Tests.Visual.UserInterface;
@@ -27,19 +27,24 @@ public partial class MessengerSideBarTestScene : ManualInputBackspaceClientTestS
     [Test]
     public void CardManipulations()
     {
-        AddStep("Open sidebar", () => InputManager.PressKey(osuTK.Input.Key.ControlLeft));
+        AddStep("Open sidebar", () =>
+        {
+            InputManager.ReleaseKey(osuTK.Input.Key.ControlLeft);
+            InputManager.PressKey(osuTK.Input.Key.ControlLeft);
+            InputManager.MoveMouseTo(sideBar, new(500));
+        });
         AddRepeatStep("Increment cards count", () =>
         {
             sideBar.AddOrUpdateChannel(new()
             {
                 Id = RandomString(15),
                 Members = [
-                    new User {
-                        Username = RandomString(10)
-                    }
+                    DataGenerator.CreateUser()
                 ]
             }, null);
         }, 5);
+
+        AddAssert("Sidebar opened?", () => sideBar.IsOpened);
 
         AddStep("Hover card", () => InputManager.MoveMouseTo(sideBar.Channels.First().Value));
 

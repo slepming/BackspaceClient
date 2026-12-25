@@ -16,6 +16,7 @@ using osu.Framework.Graphics.Shapes;
 using osu.Framework.Graphics.UserInterface;
 using osu.Framework.Input.Bindings;
 using osu.Framework.Input.Events;
+using osu.Framework.Logging;
 using osu.Framework.Testing;
 using osuTK;
 
@@ -57,6 +58,9 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
 
     [Resolved]
     private IRenderer renderer { get; set; }
+
+    [Resolved(canBeNull: true)]
+    private UserProfileOverlay userProfileOverlay { get; set; }
 
     protected override bool BlockPositionalInput => false;
 
@@ -207,6 +211,11 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
 
         ChatPartner.BindValueChanged(v => updateBarInfo(v.NewValue), true);
 
+        barOverlay.OnOpenUserProfile += () =>
+        {
+            userProfileOverlay?.ShowProfile(ChatPartner.Value);
+        };
+
         base.LoadComplete();
     }
 
@@ -243,9 +252,13 @@ public partial class ChatContainer : OverlayContainer, IKeyBindingHandler<Global
             return;
         }
 
-        var messageView = new MessageView(data, InstanceObserver?.Current.Value, InstanceObserver);
+        var messageView = new MessageView(data, InstanceObserver?.Current.Value, InstanceObserver)
+        {
+            BelongsOwner = !ChatPartner.Value.Username.Equals(data.User.Username)
+        };
 
-        messageView.OnReply += (user, content, mId) => {
+        messageView.OnReply += (user, content, mId) =>
+        {
             replyMessageContainer.SetReplyTarget(user, content, mId);
         };
 

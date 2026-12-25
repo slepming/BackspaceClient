@@ -1,3 +1,4 @@
+using System;
 using BackspaceClient.Game.Utils;
 using osu.Framework.Allocation;
 using osu.Framework.Bindables;
@@ -5,6 +6,7 @@ using osu.Framework.Graphics;
 using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Shapes;
 using osu.Framework.Graphics.Sprites;
+using osu.Framework.Input.Events;
 using osuTK;
 
 namespace BackspaceClient.Game.Graphics.UserInterface.Containers;
@@ -33,6 +35,8 @@ public partial class ChatHeaderBarOverlay : OverlayContainer
     public Bindable<string> DisplayName { get; } = new();
     public Bindable<string> AvatarUrl { get; } = new();
     public Bindable<string> AvatarColor { get; } = new("sky");
+
+    public Action OnOpenUserProfile;
 
     private readonly string instanceUrl;
 
@@ -259,5 +263,16 @@ public partial class ChatHeaderBarOverlay : OverlayContainer
     {
         this.FadeOut(160, Easing.InQuint)
             .MoveToY(-bar_height, 200, Easing.InQuint);
+    }
+
+    protected override bool OnClick(ClickEvent e)
+    {
+        if (e.Button == osuTK.Input.MouseButton.Left)
+        {
+            OnOpenUserProfile?.Invoke();
+            return true;
+        }
+
+        return base.OnClick(e);
     }
 }

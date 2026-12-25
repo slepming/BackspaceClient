@@ -13,14 +13,14 @@ namespace BackspaceClient.Game.Graphics.UserInterface;
 public partial class BindableAvatar(Bindable<string> avatarUrl, Bindable<string> color, string instanceUrl) : CompositeDrawable
 {
     private BindableOnlineAvatar onlineAvatar = new(avatarUrl, instanceUrl);
-    private Circle circleAvatar;
+    private Box colourAvatar;
 
     [BackgroundDependencyLoader]
     private void load()
     {
         AddRangeInternal(
             [
-                circleAvatar = new()
+                colourAvatar = new()
                 {
                     RelativeSizeAxes = Axes.Both,
                     Colour = Colour4.Black,
@@ -37,7 +37,7 @@ public partial class BindableAvatar(Bindable<string> avatarUrl, Bindable<string>
         {
             if (string.IsNullOrEmpty(v.NewValue)) return;
 
-            circleAvatar.Colour = ColourParsing.Parse(v.NewValue);
+            colourAvatar.Colour = ColourParsing.Parse(v.NewValue);
         }, true);
     }
 }
